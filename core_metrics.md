@@ -6,7 +6,7 @@ The viral coefficient measures how many new users an existing user brings. For e
 
 * 5 existing users bring 1 new user --> coefficient ⅕ , that is 0.2
 * 2 existing users bring 3 new users --> coefficient 2.0
-* 10 existing users bring 11 new users --> coefficient 1.1 
+* 10 existing users bring 11 new users --> coefficient 1.1
 
 The viral coefficient needs to be **greater than 1.0** to ensure exponential growth.
 

@@ -1,3 +1,16 @@
+### Screens' Wiki ###
+
+This page will be the main internal documentation repository of Screens.
+Follow this links below to find relevant information.
+
+[Vision](vision.md)
+
+***
+
+Home's Table of Contents:
+
+[TOC]
+
 # Welcome
 
 Welcome to your wiki! This is the default page we've installed for your convenience. Go ahead and edit it.

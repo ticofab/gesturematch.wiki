@@ -10,11 +10,14 @@ The viral coefficient measures how many new users an existing user brings. For e
 
 The viral coefficient needs to be **greater than 1.0** to ensure exponential growth.
 
-TODO: think about other metrics, set metric goals
+**TODO**: think about other metrics, set metric goals
 
 References:
 
 http://practicetrumpstheory.com/2010/07/3-rules-to-actionable-metrics/
+
 http://www.slideshare.net/njvitto/lean-startup-metrics-analytics
+
 http://www.fourhourworkweek.com/blog/2009/05/19/vanity-metrics-vs-actionable-metrics/
+
 http://pivotallabs.com/startup-metrics/

@@ -1,7 +1,7 @@
 ### Screens' Wiki ###
 
 This page will be the main internal documentation repository of Screens.
-Follow this links below to find relevant information.
+Follow the links below to find relevant information.
 
 * [Vision](vision.md)
 * [Core Metrics](core_metrics.md)

@@ -12,6 +12,7 @@ The 'type' parameters describe the item we let the user exchange. They are:
 
 Each item in the profile is described by a 'content' field. Those contain JSON values, which will be interpreted differently according to the type:
 
+
 <table>
     <tr>
         <td><b>type</b></td>
@@ -54,6 +55,8 @@ Each item in the profile is described by a 'content' field. Those contain JSON v
         <td>TBI</td>
     </tr>
 </table>
+
+
 
 Each item will be transferred as a simple JSON structure with fields type and content. For example,
 

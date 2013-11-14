@@ -1,1 +1,1 @@
-* [Data models](datamodels.md)
+* [Data models](datastructures.md)

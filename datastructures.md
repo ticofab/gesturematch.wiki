@@ -24,19 +24,25 @@ LINKEDIN | Linkedin | TBI
 
 Each item will be transferred as a simple JSON structure with fields type and content. For example,
 
-    {
-        "type":"NAME",
-        "content":"{"value":"Fabio Tiriticco"}"
-    }
-    
-    {
-        "type":"NAME",
-        "content":"
-                    {
-                        "name":"Fabio Tiriticco",
-                        "link":"http://www.facebook.com/ticofab",
-                        "id":"598312831"
-                    }
-                "
-    }
-    
+
+```
+#!json
+
+[
+{
+    "type":"NAME",
+    "content":{"value":"Fabio Tiriticco"}
+}
+,
+{
+    "type":"NAME",
+    "content":
+                {
+                    "name":"Fabio Tiriticco",
+                    "link":"http://www.facebook.com/ticofab",
+                    "id":"598312831"
+                }
+            
+}
+]
+```

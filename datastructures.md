@@ -35,7 +35,7 @@ Each item will be transferred as a simple JSON structure with fields type and co
 }
 ,
 {
-    "type":"NAME",
+    "type":"FACEBOOK",
     "content":
                 {
                     "name":"Fabio Tiriticco",

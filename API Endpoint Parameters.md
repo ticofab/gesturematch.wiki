@@ -47,17 +47,3 @@ When the outcome is matched2, the following key/value pair is "payload":"xxxxx",
     "payload":"xxxxxx"
 }
 ```
-
-,
-{
-    "type":"FACEBOOK",
-    "content":
-                {
-                    "name":"Fabio Tiriticco",
-                    "link":"http://www.facebook.com/ticofab",
-                    "id":"598312831"
-                }
-
-}
-]
-```

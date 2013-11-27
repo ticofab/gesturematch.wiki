@@ -36,6 +36,7 @@ outcome | uncertain
   | error
   | matched2
   | matched4
+  | matchedGroup
 
 When the outcome is matched2, the following key/value pair is "payload":"xxxxx", where xxxxx is the payload sent by the other partecipant in the match.
 

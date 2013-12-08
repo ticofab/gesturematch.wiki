@@ -6,7 +6,7 @@ The endpoint to query is `ws://swipemat.ch/openWS`.
 
 Once the connection has been sucessfully established, the data exchange between client and server can begin. The data is always exchanged in valid JSON format.
 
-## Client to Server data format ##
+## Client to Server inputs ##
 
 A client can send a server four types of Inputs. These four inputs are:
 
@@ -15,9 +15,11 @@ A client can send a server four types of Inputs. These four inputs are:
 * **Leave group**: if the client is part of a group, it will leave the group.
 * **Deliver payload**: the client can deliver payload to other clients in the same group.
 
-The JSON is built using a few fields. They are all JSON Strings, except when expressely noted. To each input, a response will follow from the server.
+The JSON is built using a few fields. They are all JSON Strings, except when expressely noted. To each input, a response will follow from the server. Each input will generate a response from the server, as shown below.
 
 #### 1. Disconnect input ####
+
+**Client sends:**
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -29,6 +31,25 @@ Example:
 ```
 {
     "type": "disconnect"
+}
+```
+
+**Server responds:**
+
+Field label | Always present | Value(s) | Description
+------------ | -- | ------------ | ---- | -------
+`kind` | YES | `response` | Specifies that the server is responding to a client action.
+`type` | YES | `disconnect` | Specifies that the server is responding to a disconnect action.
+`outcome` | YES | `ok` or `fail` | Whether the operation was successful or not.
+`reason` | NO | A string. | If present, gives more information about the operation outcome
+
+Example:
+
+```
+{
+    "kind": "response",
+    "type": "disconnect",
+    "outcome": "ok"
 }
 ```
 
@@ -65,6 +86,48 @@ Example:
 }
 ```
 
+**Server responds:**
+
+Field label | Always present | Value(s) | Description
+------------ | -- | ------------ | ---- | -------
+`kind` | YES | `response` | Specifies that the server is responding to a client action.
+`type` | YES | `match` | Specifies that the server is responding to a Match action.
+`outcome` | YES | `ok` or `fail` | Whether the Match operation was successful or not.
+`reason` | NO | `notPartOfAnyGroup`, `notPartOfThisGroup` | If present, gives more information about the operation outcome.
+`groupId` | NO | A group id. | If successfully matched, this is the id of the group the client now belongs to.
+`groupSize` | NO | An integer number. | If successfully matched, this is the number of devices in the group.
+`myselfInGroup` | NO | The JSON representation of a Matchee object (see below) | If successfully matched, this field carries information about the device in the group.
+`othersInGroup` | NO | A JSON array with representation of the other devices in the group | If successfully matched, this field carries information about the other devices in the group.
+
+*Matchee object*
+
+Field label | Always present | Value(s) | Description
+------------ | -- | ------------ | ---- | -------
+`idInGroup` | YES | An integer number. | This is the id of the device in the group. This number needs to be used in a Delivery input if the payload if for this device.
+`position` | YES | `unknown`, `undetermined`, `left`, `right`, `top`, `bottom`, `topleft`, `topright`, `bottomleft` or `bottomright` | If the `criteria` parameter in the Match request was with `position`, this value will tell where this device is in space with respect to other devices. If the `criteria` was `presence`, this field is always `undtermined`.
+
+Example:
+
+```
+{
+    "kind": "response",
+    "type": "match",
+    "outcome": "ok",
+    "groupId": "xxEXAMPLEGROUPxx",
+    "groupSize": 2,
+    "myselfInGroup": {
+        "idInGroup": 0,
+        "position": "undetermined"
+    },
+    "othersInGroup": [
+        {
+            "idInGroup": 1,
+            "position": "undetermined"
+        }
+    ]
+}
+```
+
 #### 3. Leave Group input ####
 
 Field label | Mandatory | Value(s) | Description
@@ -83,6 +146,27 @@ Example:
 }
 ```
 
+**Server responds:**
+
+Field label | Always present | Value(s) | Description
+------------ | -- | ------------ | ---- | -------
+`kind` | YES | `response` | Specifies that the server is responding to a client action.
+`type` | YES | `leaveGroup` | Specifies that the server is responding to a Leave Group action.
+`outcome` | YES | `ok` or `fail` | Whether the operation was successful or not.
+`reason` | NO | `notPartOfAnyGroup`, `notPartOfThisGroup` | If present, gives more information about the operation outcome.
+`groupId` | NO | A group id. | If present, the response says something about this group.
+
+Example:
+
+```
+{
+    "kind": "response",
+    "type": "leaveGroup",
+    "outcome": "fail",
+    "reason": "notPartOfAnyGroup"
+}
+```
+
 #### 4. Delivery input ####
 
 Field label | Mandatory | Value(s) | Description
@@ -97,7 +181,7 @@ Example:
 ```
 {
     "type": "delivery",
-    "groupId": "x1y2w3z4",
+    "groupId": "xxEXAMPLEGROUPIDxx",
     "payload": "abcdefghilmnopqrstuvz",
     "recipients": [
         1,
@@ -106,6 +190,30 @@ Example:
     ]
 }
 ```
+
+**Server responds:**
+
+Field label | Always present | Value(s) | Description
+------------ | -- | ------------ | ---- | -------
+`kind` | YES | `response` | Specifies that the server is responding to a client action.
+`type` | YES | `delivery` | Specifies that the server is responding to a Delivery action.
+`outcome` | YES | `ok` or `fail` | Whether the operation was successful or not.
+`groupId` | NO | A group id. | If present, the response says something about this group.
+`reason` | NO | `notPartOfAnyGroup`, `notPartOfThisGroup` | If present, gives more information about the operation outcome.
+
+Example:
+
+```
+{
+    "kind": "response",
+    "type": "delivery",
+    "outcome": "fail",
+    "groupId": "xxEXAMPLEGROUPIDxx",
+    "reason": "notPartOfThisGroup"
+}
+```
+
+
 
 ## TODO Server to Client data format ##
 

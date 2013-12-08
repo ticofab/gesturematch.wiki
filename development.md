@@ -1,2 +1,14 @@
-* [Data models](datastructures.md)
-* [Api Endpoint Parameters](API%20Endpoint%20Parameters.md)
+## Development ##
+
+This section documents the technical side of SwipeMatch.
+
+### Backend & API ###
+
+* [Backend](backend/backend.md)
+* [API](backend/api.md)
+
+### Apps ###
+
+* [Networker](apps/networker/networker.md)
+* [SwipeShare](apps/swipeshare/swipeshare.md)
+

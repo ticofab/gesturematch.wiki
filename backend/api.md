@@ -24,6 +24,14 @@ Field label | Mandatory | Value(s) | Description
 `type` | YES | `disconnect` | The server will acknowledge the request and close the connection.
 `reason` | NO | Any string. | Provides an optional reason to why this client is disconnecting. If the disconnecting client is part of a group, this reason will be delivered to any other member of the group.
 
+Example: 
+
+```
+{
+    "type": "disconnect"
+}
+```
+
 #### 2. Match input ####
 
 Field label | Mandatory | Value(s) | Description
@@ -40,23 +48,64 @@ Field label | Mandatory | Value(s) | Description
 `deviceId` | YES | A String that uniquely identifies the device. | 
 `equalityParam` | YES | A custom string. | This is used in the group matching process. All the devices that want to be matched together need to provide the same value for this field.
 
+Example:
+
+```
+{
+    "type": "match",
+    "criteria": "presence",
+    "apiKey": "contact-api-key",
+    "appId": "123-ABC",
+    "latitude": 12,
+    "longitude": 12,
+    "areaStart": "inner",
+    "areaEnd": "right",
+    "deviceId": "idjs1",
+    "equalityParam": "uguale"
+}
+```
+
 #### 3. Leave Group input ####
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
 `type` | YES | `leaveGroup` | The server will acknowledge the request and remove the client from the group.
-`groupId` | YES | The group ID. | Specifies the group that the client is part of and wants to leave.
+`groupId` | YES | A string with the group ID. | Specifies the group that the client is part of and wants to leave.
 `reason` | NO | Any string. | Provides an optional reason to why this client wants to leave the group. This reason will be delivered to any other member of the group.
+
+Example:
+
+```
+{
+    "type": "leaveGroup"
+    "groupId": "x1y2w3z4"
+    "reason": "I am looking for myself."
+}
+```
 
 #### 4. Delivery input ####
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
 `type` | YES | `leaveGroup` | The server will acknowledge the request and remove the client from the group.
-`groupId` | YES | The group ID. | Specifies the group that the client is part of and wants to leave.
+`groupId` | YES | A string with the group ID. | Specifies the group that the client is part of and wants to leave.
+`recipients` | YES | A JSON Array with Integers | A list of recipients, using their ID in the connection (see below).
 `payload` | YES | A string. | This payload will be delivered to the other clients in the group. It can be anything, encoded as a string. Like an image encoded in B64.
 
+Example:
 
+```
+{
+    "type": "delivery",
+    "groupId": "x1y2w3z4",
+    "payload": "abcdefghilmnopqrstuvz",
+    "recipients": [
+        1,
+        2,
+        3
+    ]
+}
+```
 
 ## TODO Server to Client data format ##
 

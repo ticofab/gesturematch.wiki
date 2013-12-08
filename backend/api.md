@@ -33,10 +33,10 @@ Field label | Mandatory | Value(s) | Description
  |  | `presence` | The server will match together any devices forming a "path" together. See more [here]().
 `apiKey` | YES | The Api KEY. | If the Api Key is not valid, the request won't be processed.
 `appId` | YES | The ID of the app. | If the App ID is invalid, the request won't be processed.
-`longitude` | YES | A `double`. | Value for the longitude of the device.
-`latitude` | YES | A `double`. | Value for the latitude of the device.
-`areaStart` | YES | `top`<br />`bottom`<br />`left`<br />`right`<br />`inner`<br />  | Specifies the area where the swipe gesture started on the device screen.
-`areaEnd` | YES | `top`<br />`bottom`<br />`left`<br />`right`<br />`inner`<br /> | Specifies the area where the swipe gesture ended on the device screen.
+`longitude` | YES | A double value (not string). | Value for the longitude of the device.
+`latitude` | YES | A double value (not string). | Value for the latitude of the device.
+`areaStart` | YES | `top`, `bottom`, `left`, `right`, or `inner` | Specifies the area where the swipe gesture started on the device screen.
+`areaEnd` | YES | `top`, `bottom`, `left`, `right`, or `inner` | Specifies the area where the swipe gesture ended on the device screen.
 `deviceId` | YES | A String that uniquely identifies the device. | 
 `equalityParam` | YES | A custom string. | This is used in the group matching process. All the devices that want to be matched together need to provide the same value for this field.
 
@@ -48,7 +48,7 @@ Field label | Mandatory | Value(s) | Description
 `groupId` | YES | The group ID. | Specifies the group that the client is part of and wants to leave.
 `reason` | NO | Any string. | Provides an optional reason to why this client wants to leave the group. This reason will be delivered to any other member of the group.
 
-#### 3. Delivery input ####
+#### 4. Delivery input ####
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -57,7 +57,10 @@ Field label | Mandatory | Value(s) | Description
 `payload` | YES | A string. | This payload will be delivered to the other clients in the group. It can be anything, encoded as a string. Like an image encoded in B64.
 
 
-## Server to Client data format ##
+
+## TODO Server to Client data format ##
+
+### TODO ###
 
 In general, any message is composed by a few fields.
 
@@ -70,52 +73,6 @@ kind | Explains what is the purpose of this message. | response | The JSON data 
 If the `kind` is `response` 
 
 
-
-### Disconnect ###
-
-
-### Match ###
-
-
-
-A sample request to the server is as follows:
-
-```
-#!
-
-ws://localhost:9000/requestWS?type=content&apiKey=contact-api-key&appId=123-ABC&latitude=12.00&longitude=12.00&swipeStart=4&swipeEnd=3&deviceId=id1&payload=pl1&equalityParam1=uguale
-
-```
-
-The endpoint of the server is `requestWS`
-
-A request to the server should contain the following parameters:
-
-* type: should be `content`
-* apiKey: the unique API Key of the Developer
-* appId: the App ID registered with our company (unique per Developer)
-* latitude
-* longitude
-* swipeStart: admissible values: 0, 1, 2, 3, 4
-* swipeEnd: admissible values: 0, 1, 2, 3, 4
-* payload: the payload string (or data)
-* equalityParam: any kind of string parameters is admissible, but they need to match in order for the server to find the right "cluster" of devices. (In the case of use of colors to identify the cluster, both device #1 and #2 should send the parameter "blue", for example)
-
-## API Response (JSON) ##
-
-NB: This following is only valid for the CONTENT endpoint.
-
-The first item of the JSON response is always "outcome":
-
-key | possible values
---- | ---------------
-outcome | uncertain
-  | timeout
-  | error
-  | matched2
-  | matched4
-
-When the outcome is matched2, the following key/value pair is "payload":"xxxxx", where xxxxx is the payload sent by the other partecipant in the match.
 
 ```
 #!json
@@ -139,13 +96,3 @@ When the outcome is matched2, the following key/value pair is "payload":"xxxxx",
 }
 ]
 ```
-
-
-A couple of fields are common across the four. 
-
-These common fields are:
-
-Field label | Mandatory | Purpose
------------- | -- | 
-type | YES | Describes the purpose of the JSON sent.
-reason | NO | If present, specifies the reason behind the action being taken.

@@ -6,18 +6,18 @@ The endpoint to query is `ws://swipemat.ch/openWS`.
 
 Once the connection has been sucessfully established, the data exchange between client and server can begin. The data is always exchanged in valid JSON format.
 
-## Client to Server inputs ##
+# Client to Server inputs #
 
-A client can send a server four types of Inputs. These four inputs are:
+A client can send a server four types of Inputs, and each input will generate a response from the server. These four inputs are:
 
 * **Disconnect**: the client will close the WebSocket connection.
 * **Match**: the client is initiating a connection with another client.
 * **Leave group**: if the client is part of a group, it will leave the group.
 * **Deliver payload**: the client can deliver payload to other clients in the same group.
 
-The JSON is built using a few fields. They are all JSON Strings, except when expressely noted. To each input, a response will follow from the server. Each input will generate a response from the server, as shown below.
+The JSON is built using a few fields. They are all JSON Strings, except when expressely noted.
 
-#### 1. Disconnect input ####
+## 1. Disconnect input ##
 
 **Client sends:**
 
@@ -53,7 +53,7 @@ Example:
 }
 ```
 
-#### 2. Match input ####
+## 2. Match input ##
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | --
@@ -93,13 +93,13 @@ Field label | Always present | Value(s) | Description
 `kind` | YES | `response` | Specifies that the server is responding to a client action.
 `type` | YES | `match` | Specifies that the server is responding to a Match action.
 `outcome` | YES | `ok` or `fail` | Whether the Match operation was successful or not.
-`reason` | NO | `notPartOfAnyGroup`, `notPartOfThisGroup` | If present, gives more information about the operation outcome.
+`reason` | NO | A string. | If present, gives more information about the operation outcome.
 `groupId` | NO | A group id. | If successfully matched, this is the id of the group the client now belongs to.
 `groupSize` | NO | An integer number. | If successfully matched, this is the number of devices in the group.
 `myselfInGroup` | NO | The JSON representation of a Matchee object (see below) | If successfully matched, this field carries information about the device in the group.
 `othersInGroup` | NO | A JSON array with representation of the other devices in the group | If successfully matched, this field carries information about the other devices in the group.
 
-*Matchee object*
+*Matchee object:* it represents a device in a group.
 
 Field label | Always present | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -128,7 +128,7 @@ Example:
 }
 ```
 
-#### 3. Leave Group input ####
+## 3. Leave Group input ##
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -167,7 +167,7 @@ Example:
 }
 ```
 
-#### 4. Delivery input ####
+## 4. Delivery input ##
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -215,41 +215,53 @@ Example:
 
 
 
-## TODO Server to Client data format ##
+## Server to Client messages ##
 
-### TODO ###
+At any moment, the server can send messages to the clients. These messages are generally the result of actions taken by other clients that belong to the same group.
 
-In general, any message is composed by a few fields.
+There are two kinds of messages that the server will send.
 
-Field label | Purpose | Possible values | Meaning
------------- | ------------- | ------------ | ----
-kind | Explains what is the purpose of this message. | response | The JSON data is sent in response to an action from the client.
- | | invalidInput | The JSON received from the client was invalid or impossible to parse for some reason.
- | | message | This JSON is a server-initiated push message for the client. Such messages may arrive at any moment without the client doing anything.
+## 1. A Matchee has left the group ##
 
-If the `kind` is `response` 
+Field label | Always present | Value(s) | Description
+------------ | -- | ------------ | ---- | -------
+`kind` | YES | `message` | Specifies that the server is sending a message.
+`type` | YES | `matcheeLeft` | Specifies that another device left the group the client is part of.
+`groupId` | YES | The group id. | The group that the other device has left.
+`matcheeId` | YES | An integer number | The Matchee ID of the device which left, as specified in the Matchee object.
 
-
+Example:
 
 ```
-#!json
-
 {
-    "outcome":"matched2",
-    "payload":"xxxxxx"
+    "kind": "message",
+    "type": "matcheeLeft",
+    "groupId": "xxEXAMPLEGROUPIDxx"
+    "matcheeId": 0
 }
 ```
 
-,
-{
-    "type":"FACEBOOK",
-    "content":
-                {
-                    "name":"Fabio Tiriticco",
-                    "link":"http://www.facebook.com/ticofab",
-                    "id":"598312831"
-                }
+## 2. A Matchee delivered some payload ##
 
-}
-]
+Field label | Always present | Value(s) | Description
+------------ | -- | ------------ | ---- | -------
+`kind` | YES | `message` | Specifies that the server is sending a message.
+`type` | YES | `delivery` | Specifies that another device sent some payload to one or more members of the same group.
+`groupId` | YES | The group id. | The group that the other device has left.
+`matcheeId` | YES | An integer number | The Matchee ID of the device which sent the payload.
+`payload` | YES | A string of variable length | The payload.
+
+Example:
+
 ```
+{
+    "kind": "message",
+    "type": "matcheeLeft",
+    "groupId": "xxEXAMPLEGROUPIDxx"
+    "matcheeId": 0,
+    "payload": "yxzPAYLOADxyz"
+}
+```
+
+
+

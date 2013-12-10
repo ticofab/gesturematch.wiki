@@ -262,6 +262,15 @@ Example:
     "payload": "yxzPAYLOADxyz"
 }
 ```
+## 3. Errors ##
+
+In a few cases, a server will just send an error message.
+
+Field label | Always present | Value(s) | Description
+------------ | -- | ------------ | ---- | -------
+`kind` | YES | `error` | Specifies that the server is sending an error.
+`type` | YES | `server_error` | Specifies what kind of error this is.
+`reason` | NO | A string. | If present, gives more information about the error.
 
 
 

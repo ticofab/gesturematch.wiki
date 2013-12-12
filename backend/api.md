@@ -95,7 +95,6 @@ Field label | Always present | Value(s) | Description
 `outcome` | YES | `ok` or `fail` | Whether the Match operation was successful or not.
 `reason` | NO | A string. | If present, gives more information about the operation outcome.
 `groupId` | NO | A group id. | If successfully matched, this is the id of the group the client now belongs to.
-`groupSize` | NO | An integer number. | If successfully matched, this is the number of devices in the group.
 `myselfInGroup` | NO | The JSON representation of a Matchee object (see below) | If successfully matched, this field carries information about the device in the group.
 `othersInGroup` | NO | A JSON array with representation of the other devices in the group | If successfully matched, this field carries information about the other devices in the group.
 
@@ -114,7 +113,6 @@ Example:
     "type": "match",
     "outcome": "ok",
     "groupId": "xxEXAMPLEGROUPxx",
-    "groupSize": 2,
     "myselfInGroup": {
         "idInGroup": 0,
         "position": "undetermined"

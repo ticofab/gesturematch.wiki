@@ -172,9 +172,12 @@ Field label | Mandatory | Value(s) | Description
 `type` | YES | `leaveGroup` | The server will acknowledge the request and remove the client from the group.
 `groupId` | YES | A string with the group ID. | Specifies the group that the client is part of and wants to leave.
 `recipients` | YES | A JSON Array with Integers | A list of recipients, using their ID in the connection (see below).
+`deliveryId` | YES | A unique String. | Identifies this particular delivery. Used in order to avoid possible confusion with other deliveries.
 `payload` | YES | A string. | This payload will be delivered to the other clients in the group. It can be anything, encoded as a string. Like an image encoded in B64.
+`totalChunks` | NO | An integer. | If this delivery carries a chunk of payload which needs to be recomposed into a bigger chunk at the other end, this number is the total number of chunks.
+`chunkNr` | NO | An integer. | If this delivery carries a chunk of payload, this is the chunk number.
 
-Example:
+Example 1, single delivery:
 
 ```
 {
@@ -189,28 +192,25 @@ Example:
 }
 ```
 
-**Server responds:**
-
-Field label | Always present | Value(s) | Description
------------- | -- | ------------ | ---- | -------
-`kind` | YES | `response` | Specifies that the server is responding to a client action.
-`type` | YES | `delivery` | Specifies that the server is responding to a Delivery action.
-`outcome` | YES | `ok` or `fail` | Whether the operation was successful or not.
-`groupId` | NO | A group id. | If present, the response says something about this group.
-`reason` | NO | `notPartOfAnyGroup`, `notPartOfThisGroup` | If present, gives more information about the operation outcome.
-
-Example:
+Example 2, partial delivery:
 
 ```
 {
-    "kind": "response",
     "type": "delivery",
-    "outcome": "fail",
     "groupId": "xxEXAMPLEGROUPIDxx",
-    "reason": "notPartOfThisGroup"
+    "payload": "myPartialPayloadExample",
+    "recipients": [
+        2,
+        4
+    ],
+    "totalChunks": 4,
+    "chunkNr": 3
 }
 ```
 
+**Server responds:**
+
+Nothing. Deliveries are left without response, as an experiment.
 
 
 ## Server to Client messages ##
@@ -247,9 +247,13 @@ Field label | Always present | Value(s) | Description
 `type` | YES | `delivery` | Specifies that another device sent some payload to one or more members of the same group.
 `groupId` | YES | The group id. | The group that the other device has left.
 `matcheeId` | YES | An integer number | The Matchee ID of the device which sent the payload.
+`deliveryId` | YES | A string of variable length | The unique identifier of this delivery.
 `payload` | YES | A string of variable length | The payload.
+`totalChunks` | NO | An integer | If the payload is a chunk of a larger payload, this parameter indicates how many chunks there will be.
+`chunkNr` | NO | An integer | If the payload is a chunk of a larger payload, this is the chunk number.
 
-Example:
+
+Example 1, single delivery:
 
 ```
 {
@@ -260,6 +264,21 @@ Example:
     "payload": "yxzPAYLOADxyz"
 }
 ```
+
+Example 2, partial delivery:
+
+```
+{
+    "kind": "message",
+    "type": "matcheeLeft",
+    "groupId": "xxEXAMPLEGROUPIDxx"
+    "matcheeId": 0,
+    "payload": "yxzPAYLOADxyz",
+    "totalChunks": 20,
+	"chunkNr": 16
+}
+```
+
 ## 3. Errors ##
 
 In a few cases, a server will just send an error message.

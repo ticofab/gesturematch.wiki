@@ -1,34 +1,20 @@
-# API KEYS and APP IDs#
+#API KEYS and APP IDs#
 
-**Examples Android**
+##Example App##
 
-Api Key: limebamboo-swipematch-examples-android
+**Api Key**: limebamboo-swipematch-example
 
-App ids: 
-
-* swipeaim-example-android
-* swipepresence-example-android
+**App Id**: swipematch-example
 
 ---
 
-**Examples iOS**
+##Apps##
 
-**Api Key**: limebamboo-swipematch-examples-ios
-
-**App ids**:
-
-* swipeaim-example-ios
-* swipepicture-ios (TODO: not an example)
-
----
-
-** Apps Android **
-
-**Api Key**: limebamboo-swipematch-android
+**Api Key**: limebamboo-swipematch
 
 **App ids**:
 
-* swipepicture-android
+* limebamboo-swypic
 
 
 

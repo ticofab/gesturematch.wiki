@@ -2,7 +2,9 @@
 
 The main API is a WebSocket API. We use this technology to open a persistent WebSocket channel between the client app/service and the backend as the app/service starts up.
 
-The endpoint to query is `ws://swipemat.ch/openWS`. 
+The endpoint to query is `wss://gesturematch.herokuapp.com:443/v1/openWS`. 
+
+The protocol `wss` and the port `443` in the url are required for TLS encryption.
 
 Once the connection has been sucessfully established, the data exchange between client and server can begin. The data is always exchanged in valid JSON format.
 
@@ -58,10 +60,10 @@ Example:
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | --
 `type` | YES | `match` | Specifies that this input is a Match request
-`criteria` | YES | `position` | The server will try to create a group of devices matching their position. It currently works only with combinations of 2 or 4 devices. See more [here](). TODO: link to page.
- |  | `presence` | The server will match together any devices forming a "path" together. See more [here]().
-`apiKey` | YES | The Api KEY. | If the Api Key is not valid, the request won't be processed.
-`appId` | YES | The ID of the app. | If the App ID is invalid, the request won't be processed.
+`criteria` | YES | `swipe` | Devices using this criteria are partecipating in a collective swiping across them. See more [here](). TODO: link to page.
+ |  | `pinch` | Two devices are being "pinched" together. See more [here](). TODO: link.
+`apiKey` | YES | The Api KEY. | It needs to be a valid API Key or the request won't be processed.
+`appId` | YES | The ID of the app. | It needs to be a valid APP Id or the request won't be processed.
 `longitude` | YES | A double value (not string). | Value for the longitude of the device.
 `latitude` | YES | A double value (not string). | Value for the latitude of the device.
 `areaStart` | YES | `top`, `bottom`, `left`, `right`, or `inner` | Specifies the area where the swipe gesture started on the device screen.
@@ -74,15 +76,15 @@ Example:
 ```
 {
     "type": "match",
-    "criteria": "presence",
-    "apiKey": "contact-api-key",
-    "appId": "123-ABC",
-    "latitude": 12,
-    "longitude": 12,
+    "criteria": "pinch",
+    "apiKey": "my-personal-api-key",
+    "appId": "my-personal-app-id",
+    "latitude": 12.345678,
+    "longitude": 34.567891,
     "areaStart": "inner",
     "areaEnd": "right",
-    "deviceId": "idjs1",
-    "equalityParam": "uguale"
+    "deviceId": "ab12cd34fe56gh78",
+    "equalityParam": "abcd"
 }
 ```
 
@@ -95,38 +97,95 @@ Field label | Always present | Value(s) | Description
 `outcome` | YES | `ok` or `fail` | Whether the Match operation was successful or not.
 `reason` | NO | A string. | If present, gives more information about the operation outcome.
 `groupId` | NO | A group id. | If successfully matched, this is the id of the group the client now belongs to.
-`myselfInGroup` | NO | The JSON representation of a Matchee object (see below) | If successfully matched, this field carries information about the device in the group.
-`othersInGroup` | NO | A JSON array with representation of the other devices in the group | If successfully matched, this field carries information about the other devices in the group.
+`myId` | NO | An integer number. | If successfully matched, this field contains the id of the device in the group.
+`group` | NO | A JSON array of integers. | If successfully matched, this field contains the information about the whole group. A device in a group is referred to as a 'matchee'.
+`scheme` | NO | A Json Scheme object (see below) | If successfully matched AND an unique disposition of devices has been identified, this object contains a matrix showing where devices are with respect to each other.
 
-*Matchee object:* it represents a device in a group.
+*Scheme object:* it represents the position of the devices in group (if deductible)
 
 Field label | Always present | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
-`idInGroup` | YES | An integer number. | This is the id of the device in the group. This number needs to be used in a Delivery input if the payload if for this device.
-`position` | YES | `unknown`, `undetermined`, `left`, `right`, `top`, `bottom`, `topleft`, `topright`, `bottomleft` or `bottomright` | If the `criteria` parameter in the Match request was with `position`, this value will tell where this device is in space with respect to other devices. If the `criteria` was `presence`, this field is always `undtermined`.
+`width` | YES | An integer number. | Width of the devices' matrix.
+`height` | YES | An integer number. | Height of the devices' matrix.
+`devices` | YES | A JSON array of DeviceInScheme objects (see below) | The list of devices that are in the scheme.
 
-Example:
+*DeviceInScheme object:* represents the position of a device in a group. X and Y are coordinates in a bi-dimensional matrix and both start from 0. The point (0, 0) is is the top-left corner of the matrix.
+
+Field label | Always present | Value(s) | Description
+------------ | -- | ------------ | ---- | -------
+`id` | YES | An integer number. | The id of the device in the group (same as used in `myId` or `group` in the match response, see above)
+`x` | YES | An integer number. | X coordinate of the device in the matrix. Starts at zero.
+`y` | YES | An integer number. | Y coordinate of the device in the matrix. Starts at zero.
+
+Examples:
 
 ```
+A successful matching:
+
 {
-    "kind": "response",
-    "type": "match",
-    "outcome": "ok",
-    "groupId": "xxEXAMPLEGROUPxx",
-    "myselfInGroup": {
-        "idInGroup": 0,
-        "position": "undetermined"
-    },
-    "othersInGroup": [
-        {
-            "idInGroup": 1,
-            "position": "undetermined"
-        }
-    ]
+	"kind":"response",
+	"type":"match",
+	"outcome":"ok",
+	"groupId":"InEgsP0L",
+	"myId":1,
+	"group":[0,1],
+	"scheme": {
+		"width":2,
+		"height":1,
+		"devices":[
+			{"id":0,"x":1,"y":0},
+			{"id":1,"x":0,"y":0}
+		]
+	}
 }
+
+This is the scheme represented.
+ _______
+|   |   |
+| 1 | 0 |
+|___|___|
+
+************
+
+A more interesting scheme JSON object:
+
+{
+	"scheme": {
+		"width":3,
+		"height":2,
+		"devices": [
+			{"id":0,"x":0,"y":0},
+			{"id":1,"x":1,"y":0},
+			{"id":2,"x":1,"y":1},
+			{"id":3,"x":2,"y":1}
+		]
+	}
+}
+
+The locations (0, 2) and (1, 0) are empty.
+ ___________
+|   |   |   |
+| 0 | 1 |   |
+|___|___|___|
+|	|   |	|
+|  	| 2 | 3	|
+|___|___|___|
+
+************
+
+An unsuccessful match request, because it timed out.
+
+{
+	"kind":"response",
+	"type":"match",
+	"outcome":"fail",
+	"reason":"timeout"
+}
+	 
 ```
 
 ## 3. Leave Group input ##
+
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -215,7 +274,7 @@ Nothing. Deliveries are left without response, as an experiment.
 
 ## Server to Client messages ##
 
-At any moment, the server can send messages to the clients. These messages are generally the result of actions taken by other clients that belong to the same group.
+At any moment, the server can send messages to the clients. These messages are generally the result of actions taken by other clients that belong to the same group. A client in a group is referred to as 'matchee'.
 
 There are two kinds of messages that the server will send.
 
@@ -226,7 +285,7 @@ Field label | Always present | Value(s) | Description
 `kind` | YES | `message` | Specifies that the server is sending a message.
 `type` | YES | `matcheeLeft` | Specifies that another device left the group the client is part of.
 `groupId` | YES | The group id. | The group that the other device has left.
-`matcheeId` | YES | An integer number | The Matchee ID of the device which left, as specified in the Matchee object.
+`matcheeId` | YES | An integer number | The id of the device which left. Same id as in the Match Response above.
 
 Example:
 
@@ -246,7 +305,7 @@ Field label | Always present | Value(s) | Description
 `kind` | YES | `message` | Specifies that the server is sending a message.
 `type` | YES | `delivery` | Specifies that another device sent some payload to one or more members of the same group.
 `groupId` | YES | The group id. | The group that the other device has left.
-`matcheeId` | YES | An integer number | The Matchee ID of the device which sent the payload.
+`matcheeId` | YES | An integer number | The ID of the device which sent the payload. Same id as in the Match Response above.
 `deliveryId` | YES | A string of variable length | The unique identifier of this delivery.
 `payload` | YES | A string of variable length | The payload.
 `totalChunks` | NO | An integer | If the payload is a chunk of a larger payload, this parameter indicates how many chunks there will be.

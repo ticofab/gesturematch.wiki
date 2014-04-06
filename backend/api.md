@@ -21,7 +21,9 @@ The JSON is built using a few fields. They are all JSON Strings, except when exp
 
 ## 1. Disconnect input ##
 
-**Client sends:**
+A client sends this message when he wants to close the WebSocket connection.
+
+### Client sends: ###
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -36,7 +38,7 @@ Example:
 }
 ```
 
-**Server responds:**
+### Server responds: ###
 
 Field label | Always present | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -56,6 +58,12 @@ Example:
 ```
 
 ## 2. Match input ##
+
+A client is initiating a request to match itself with one or more other devices. The server will respond with information about whether the match attempt was successful or not. 
+
+If a group is successfully formed, the server might also be able to understand the respective positions of the devices that are part of the group. If this information is available, it will be sent along with the response (see below).
+
+### Client sends: ###
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | --
@@ -88,7 +96,7 @@ Example:
 }
 ```
 
-**Server responds:**
+###Server responds:###
 
 Field label | Always present | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -123,15 +131,15 @@ Examples:
 A successful matching:
 
 {
-	"kind":"response",
-	"type":"match",
-	"outcome":"ok",
-	"groupId":"InEgsP0L",
-	"myId":1,
-	"group":[0,1],
+	"kind": "response",
+	"type": "match",
+	"outcome": "ok",
+	"groupId": "zx1234xz", (example)
+	"myId": 1,
+	"group": [0,1],
 	"scheme": {
-		"width":2,
-		"height":1,
+		"width": 2,
+		"height": 1,
 		"devices":[
 			{"id":0,"x":1,"y":0},
 			{"id":1,"x":0,"y":0}
@@ -186,6 +194,9 @@ An unsuccessful match request, because it timed out.
 
 ## 3. Leave Group input ##
 
+A client which has been successfully matched can send this message in order to leave the group. Note that this is different from a Disconnect input, as the WebSocket connection will be kept open.
+
+###Client sends:###
 
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -198,12 +209,12 @@ Example:
 ```
 {
     "type": "leaveGroup"
-    "groupId": "x1y2w3z4"
+    "groupId": "zx1234xz", (example)
     "reason": "I am looking for myself."
 }
 ```
 
-**Server responds:**
+### Server responds: ###
 
 Field label | Always present | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -226,13 +237,27 @@ Example:
 
 ## 4. Delivery input ##
 
+A client that is part of a group can send payload to other clients part of the same group. There are a few possible configurations.
+
+* **Group delivery:** the simplest delivery, a client sends the same payload to each device in the group (except himself).
+* **Targeted delivery:** a client sends payload only to one or more devices in the same group. For instance, this could be used in combination with the knowledge of a device's position in the group.
+
+The difference between these two input deliveries is only in the fact that the targeted delivery includes a list of recipients. 
+
+An application might need to transfer large chunks of data (such as a picture). In that case it is important to give the user the feeling that something is happening, and display some information about the progress. This is accomplished using partial deliveries.
+
+The payload can be split in multiple strings (the SDKs do it automatically for payloads heavier than a certain lenght in bytes). The client must then keep track of the chunks that he has already sent, passing the chunkId and totalChunks parameters with each input. The receiver of the payload will be able to reconstruct the entire payload.
+
+
+###Client sends:###
+
 Field label | Mandatory | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
-`type` | YES | `leaveGroup` | The server will acknowledge the request and remove the client from the group.
-`groupId` | YES | A string with the group ID. | Specifies the group that the client is part of and wants to leave.
-`recipients` | YES | A JSON Array with Integers | A list of recipients, using their ID in the connection (see below).
-`deliveryId` | YES | A unique String. | Identifies this particular delivery. Used in order to avoid possible confusion with other deliveries.
-`payload` | YES | A string. | This payload will be delivered to the other clients in the group. It can be anything, encoded as a string. Like an image encoded in B64.
+`type` | YES | `delivery` | The server will acknowledge the request and remove the client from the group.
+`groupId` | YES | A 8-byte long UTF-8 string with the group ID. | Specifies the group that the client is part of and wants to leave.
+`deliveryId` | YES | A 8-byte long unique UTF-8 string. | Identifies this particular delivery. Used in order to avoid possible confusion with other deliveries.
+`payload` | YES | A string. | This payload will be delivered to the other clients in the group. It can be anything, encoded as a UTF-8 string. For instance, an image encoded in B64.
+`recipients` | NO | A JSON Array with Integers | A list of recipients, using their ID in the connection (see example below). If omitted, the payload will be delivered to the entire group responding to the groupId parameter.
 `totalChunks` | NO | An integer. | If this delivery carries a chunk of payload which needs to be recomposed into a bigger chunk at the other end, this number is the total number of chunks.
 `chunkNr` | NO | An integer. | If this delivery carries a chunk of payload, this is the chunk number.
 
@@ -241,23 +266,35 @@ Example 1, single delivery:
 ```
 {
     "type": "delivery",
-    "groupId": "xxEXAMPLEGROUPIDxx",
+    "groupId": "zx1234xz", (example groupId)
+    "deliveryId": "xyz", (example deliveryId)
+    "payload": "abcdefghilmnopqrstuvz"
+}
+```
+
+Example 2, same delivery as above but only to a couple devices in the group:
+
+```
+{
+    "type": "delivery",
+    "groupId": "zx1234xz", (example groupId)
+    "deliveryId": "xyz",  (example deliveryId)
     "payload": "abcdefghilmnopqrstuvz",
     "recipients": [
-        1,
-        2,
+        0,
         3
     ]
 }
 ```
 
-Example 2, partial delivery:
+Example 3, partial delivery:
 
 ```
 {
     "type": "delivery",
-    "groupId": "xxEXAMPLEGROUPIDxx",
+    "groupId": "zx1234xz", (example groupId)
     "payload": "myPartialPayloadExample",
+    "deliveryId": "123", (example deliveryId)
     "recipients": [
         2,
         4
@@ -267,18 +304,33 @@ Example 2, partial delivery:
 }
 ```
 
-**Server responds:**
+###Server responds:###
+If the delivery is successful, no response is sent to the client.
 
-Nothing. Deliveries are left without response, as an experiment.
+If the client is trying to send payload to a group that he's not part of, the server will respond with a NotPartOfThisGroup error message:
 
+```
+{
+    "kind": "response",
+    "type": "delivery",
+    "outcome": "fail",
+    "groupId": "zx1234xz", (example groupId)
+    "reason": "notPartOfThisGroup"
+}
+```
+***
+***
+***
 
-## Server to Client messages ##
+# Server to Client messages #
 
 At any moment, the server can send messages to the clients. These messages are generally the result of actions taken by other clients that belong to the same group. A client in a group is referred to as 'matchee'.
 
 There are two kinds of messages that the server will send.
 
 ## 1. A Matchee has left the group ##
+
+If a client is part of a group and receives this message from the server, it means that another client that has left the same group. 
 
 Field label | Always present | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -293,12 +345,13 @@ Example:
 {
     "kind": "message",
     "type": "matcheeLeft",
-    "groupId": "xxEXAMPLEGROUPIDxx"
+    "groupId": "zx1234xz", (example groupId)
     "matcheeId": 0
 }
 ```
 
 ## 2. A Matchee delivered some payload ##
+A client which is part of a group receives this message when another client, part of the same group, sends across some payload.
 
 Field label | Always present | Value(s) | Description
 ------------ | -- | ------------ | ---- | -------
@@ -318,7 +371,8 @@ Example 1, single delivery:
 {
     "kind": "message",
     "type": "matcheeLeft",
-    "groupId": "xxEXAMPLEGROUPIDxx"
+    "groupId": "zx1234xz", (example groupId)
+    "deliveryId": "123", (example deliveryId)
     "matcheeId": 0,
     "payload": "yxzPAYLOADxyz"
 }
@@ -330,7 +384,8 @@ Example 2, partial delivery:
 {
     "kind": "message",
     "type": "matcheeLeft",
-    "groupId": "xxEXAMPLEGROUPIDxx"
+    "groupId": "zx1234xz", (example groupId)
+    "deliveryId": "123", (example deliveryId)
     "matcheeId": 0,
     "payload": "yxzPAYLOADxyz",
     "totalChunks": 20,

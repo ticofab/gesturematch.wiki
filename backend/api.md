@@ -1,12 +1,37 @@
-# API #
+# GestureMatch backend #
 
-The main API is a WebSocket API. We use this technology to open a persistent WebSocket channel between the client app/service and the backend as the app/service starts up.
+The GestureMatch backend is the entity that matches clients and lets them exchange data.
 
-The endpoint to query is `wss://gesturematch.herokuapp.com:443/v1/openWS`. 
+The main API is a WebSocket API. For more information about WebSockets, I have [some slides](http://www.slideshare.net/FabioTiriticco/websocket-wiith-scala-and-play-framework) on  SlideShare. They provide a general introduction about the technology. 
 
-The protocol `wss` and the port `443` in the url are required for TLS encryption.
+To open a WebSocket connection, the client needs to query the following endpoint: `/v1/openWS`.
+The query to this endpoint takes one parameter, `deviceId`. Its value is the unique identifier of a device. To sum up:
 
-Once the connection has been sucessfully established, the data exchange between client and server can begin. The data is always exchanged in valid JSON format.
+Parameter | Value
+------------ | -- 
+`deviceId` | A UTF-8 string identifying this device.
+
+```
+Example:
+
+ws://yourserver/v1/open&deviceId=MY-UNIQUE-ID
+
+```
+As per the WebSocket protocol, the response will be an HTTP status 101 (Update) and from here on the WebSocket channel will be open.
+
+Once the connection has been sucessfully established, the data exchange between client and server can begin.
+
+# Communication over the WebSocket channel #
+
+The client gets an open channel on which it can send bytes of data. The GestureMatch backend only accepts UTF-8 string representing valid JSON format. If a message can't be successfully parsed, it will be rejected.
+
+A WebSocket channel allows bi-directional communication. The client can send data to the server at any time, and vice-versa. The valid messages exchanged between the two parties are divided in two groups:
+
+* Client to Server data (called "**inputs**")
+* Server to Client data (called "**messages**")
+
+Some of the possible inputs from the client trigger a response, some don't (see details below). On the other hand, a message pushed from the Server to the Client never requires a response.
+
 
 # Client to Server inputs #
 

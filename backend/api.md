@@ -27,24 +27,25 @@ The client gets an open channel on which it can send bytes of data. The GestureM
 
 A WebSocket channel allows bi-directional communication. The client can send data to the server at any time, and vice-versa. The valid messages exchanged between the two parties are divided in two groups:
 
-* Client to Server data (called "**inputs**")
-* Server to Client data (called "**messages**")
+* Client to Server data (called **inputs**)
+* Server to Client data (called **messages**)
 
 Some of the possible inputs from the client trigger a response, some don't (see details below). On the other hand, a message pushed from the Server to the Client never requires a response.
 
 
-## Client to Server inputs
+## 1. Client to Server inputs
 
 A client can send a server four types of Inputs, and each input will generate a response from the server. These four inputs are:
 
 * **Disconnect**: the client will close the WebSocket connection.
-* **Match**: the client is initiating a connection with another client.
+* **Match**: the client is initiating a connection with another client. This input carries information about the gestures that the device has recorded. If a match is successfully established, two or more devices are linked in a **group**.
+* **Deliver payload**: the client can deliver payload to one or more of the other clients in the same group.
+* **Match in Group**: when a group has already been established, the user can let the devices communicate using gestures. So, for instance swipe information across screens. Technically, this still requires a match procedure. The difference is that the matching is a lot easier and done with a lot more confidence. This input only makes sense if some information is immediately sent after a positive response.
 * **Leave group**: if the client is part of a group, it will leave the group.
-* **Deliver payload**: the client can deliver payload to other clients in the same group.
 
 The JSON is built using a few fields. They are all JSON Strings, except when expressely noted.
 
-### 1. Disconnect input
+### 1.1 Disconnect input
 
 A client sends this message when he wants to close the WebSocket connection.
 
@@ -82,7 +83,7 @@ Example:
 }
 ```
 
-### 2. Match input
+### 1.2 Match input
 
 A client is initiating a request to match itself with one or more other devices. The server will respond with information about whether the match attempt was successful or not. 
 
@@ -217,50 +218,7 @@ An unsuccessful match request, because it timed out.
 	 
 ```
 
-### 3. Leave Group input
-
-A client which has been successfully matched can send this message in order to leave the group. Note that this is different from a Disconnect input, as the WebSocket connection will be kept open.
-
-#### Client sends:
-
-Field label | Mandatory | Value(s) | Description
------------- | ------------ | ------------ | ------------
-`type` | YES | `leaveGroup` | The server will acknowledge the request and remove the client from the group.
-`groupId` | YES | A string with the group ID. | Specifies the group that the client is part of and wants to leave.
-`reason` | NO | Any string. | Provides an optional reason to why this client wants to leave the group. This reason will be delivered to any other member of the group.
-
-Example:
-
-```
-{
-    "type": "leaveGroup"
-    "groupId": "zx1234xz", (example)
-    "reason": "I am looking for myself."
-}
-```
-
-#### Server responds:
-
-Field label | Always present | Value(s) | Description
------------- | ------------ | ------------ | ------------
-`kind` | YES | `response` | Specifies that the server is responding to a client action.
-`type` | YES | `leaveGroup` | Specifies that the server is responding to a Leave Group action.
-`outcome` | YES | `ok` or `fail` | Whether the operation was successful or not.
-`reason` | NO | `notPartOfAnyGroup`, `notPartOfThisGroup` | If present, gives more information about the operation outcome.
-`groupId` | NO | A group id. | If present, the response says something about this group.
-
-Example:
-
-```
-{
-    "kind": "response",
-    "type": "leaveGroup",
-    "outcome": "fail",
-    "reason": "notPartOfAnyGroup"
-}
-```
-
-### 4. Delivery input
+### 1.3 Delivery input
 
 A client that is part of a group can send payload to other clients part of the same group. There are a few possible configurations.
 
@@ -330,6 +288,7 @@ Example 3, partial delivery:
 ```
 
 #### Server responds:
+
 If the delivery is successful, no response is sent to the client.
 
 If the client is trying to send payload to a group that he's not part of, the server will respond with a NotPartOfThisGroup error message:
@@ -343,17 +302,107 @@ If the client is trying to send payload to a group that he's not part of, the se
     "reason": "notPartOfThisGroup"
 }
 ```
-***
-***
-***
 
-## Server to Client messages
+### 1.4 Match in Group input
+
+A client is already part of a group and wants to use gesture communication to send data to a member of its same group. The server will respond with information about whether the match attempt was successful or not. 
+
+The server will respond with a MatchResponse, same as the response to the 'regular' Match input (1.2, above).
+
+#### Client sends:
+
+Field label | Mandatory | Value(s) | Description
+------------ | ------------ | ------------ | ------------
+`type` | YES | `matchInGroup` | Specifies that this input is a Match request
+`criteria` | YES | `swipe` | Devices using this criteria are partecipating in a collective swiping across them. See more [here](). TODO: link to page.
+ |  | `pinch` | Two devices are being "pinched" together. See more [here](). TODO: link.
+`apiKey` | YES | The Api KEY. | It needs to be a valid API Key or the request won't be processed.
+`appId` | YES | The ID of the app. | It needs to be a valid APP Id or the request won't be processed.
+`areaStart` | YES | `top`, `bottom`, `left`, `right`, or `inner` | Specifies the area where the swipe gesture started on the device screen.
+`areaEnd` | YES | `top`, `bottom`, `left`, `right`, or `inner` | Specifies the area where the swipe gesture ended on the device screen.
+`deviceId` | YES | A String that uniquely identifies the device. | 
+`equalityParam` | YES | A custom string. | This is used in the group matching process. All the devices that want to be matched together need to provide the same value for this field.
+`groupId` | YES | A String that uniquely identifies the already existing group. | 
+`idInGroup` | YES | A number (as string) that identifies the device in its group. | 
+
+Example:
+
+```
+{
+    "type": "matchInGroup",
+    "criteria": "pinch",
+    "apiKey": "my-personal-api-key",
+    "appId": "my-personal-app-id",
+    "areaStart": "inner",
+    "areaEnd": "right",
+    "deviceId": "ab12cd34fe56gh78",
+    "equalityParam": "abcd",
+    "groupId": vXszU2d,
+    "idInGroup": 3,
+}
+```
+
+#### Server responds:
+
+Field label | Always present | Value(s) | Description
+------------ | ------------ | ------------ | ------------
+`kind` | YES | `response` | Specifies that the server is responding to a client action.
+`type` | YES | `matchInGroup` | Specifies that the server is responding to a Match action.
+`outcome` | YES | `ok` or `fail` | Whether the Match operation was successful or not.
+`groupId` | YES | A string. | The group the client already belongs to.
+`movementType` | YES | An string. | A value that represents the type of movement occurred on the the device screen. Can be one of the following: `incoming`, `outgoing`, `transition`.
+`group` | YES | A JSON array of integers. | The list of devices belonging to the same group `groupId` that have been matched via the gesture.
+
+### 1.5 Leave Group input
+
+A client which has been successfully matched can send this message in order to leave the group. Note that this is different from a Disconnect input, as the WebSocket connection will be kept open.
+
+#### Client sends:
+
+Field label | Mandatory | Value(s) | Description
+------------ | ------------ | ------------ | ------------
+`type` | YES | `leaveGroup` | The server will acknowledge the request and remove the client from the group.
+`groupId` | YES | A string with the group ID. | Specifies the group that the client is part of and wants to leave.
+`reason` | NO | Any string. | Provides an optional reason to why this client wants to leave the group. This reason will be delivered to any other member of the group.
+
+Example:
+
+```
+{
+    "type": "leaveGroup"
+    "groupId": "zx1234xz", (example)
+    "reason": "I am looking for myself."
+}
+```
+
+#### Server responds:
+
+Field label | Always present | Value(s) | Description
+------------ | ------------ | ------------ | ------------
+`kind` | YES | `response` | Specifies that the server is responding to a client action.
+`type` | YES | `leaveGroup` | Specifies that the server is responding to a Leave Group action.
+`outcome` | YES | `ok` or `fail` | Whether the operation was successful or not.
+`reason` | NO | `notPartOfAnyGroup`, `notPartOfThisGroup` | If present, gives more information about the operation outcome.
+`groupId` | NO | A group id. | If present, the response says something about this group.
+
+Example:
+
+```
+{
+    "kind": "response",
+    "type": "leaveGroup",
+    "outcome": "fail",
+    "reason": "notPartOfAnyGroup"
+}
+```
+
+## 2. Server to Client messages
 
 At any moment, the server can send messages to the clients. These messages are generally the result of actions taken by other clients that belong to the same group. A client in a group is referred to as 'matchee'.
 
 There are two kinds of messages that the server will send.
 
-### 1. A Matchee has left the group
+### 2.1 A Matchee has left the group
 
 If a client is part of a group and receives this message from the server, it means that another client that has left the same group. 
 
@@ -375,7 +424,7 @@ Example:
 }
 ```
 
-### 2. A Matchee delivered some payload
+### 2.2 A Matchee delivered some payload
 
 A client which is part of a group receives this message when another client, part of the same group, sends across some payload.
 
@@ -419,7 +468,7 @@ Example 2, partial delivery:
 }
 ```
 
-### 3. Errors
+### 2.3 Errors
 
 In a few cases, a server will just send an error message.
 

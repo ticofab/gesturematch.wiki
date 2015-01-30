@@ -8,10 +8,10 @@ GestureMatch is an open-source project that brings multiplatform gesture communi
 
 This wiki provides information on the following topics:
 
-* [[API documentation|api]]
+* [[API documentation|Api]]
 * How to run GestureMatch
 * Test and play with it
-* [[License|license]]
+* [[License|License]]
 
 [scala]: http://www.scala-lang.org
 [akka]: http://akka.io

@@ -8,7 +8,7 @@ To open a WebSocket connection, the client needs to query the following endpoint
 The query to this endpoint takes one parameter, `deviceId`. Its value is the unique identifier of a device. To sum up:
 
 Parameter | Value
------------- | -- 
+------------ | ----- 
 `deviceId` | A UTF-8 string identifying this device.
 
 ```
@@ -51,7 +51,7 @@ A client sends this message when he wants to close the WebSocket connection.
 ### Client sends: ###
 
 Field label | Mandatory | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ----------- | ------------ | --------------
 `type` | YES | `disconnect` | The server will acknowledge the request and close the connection.
 `reason` | NO | Any string. | Provides an optional reason to why this client is disconnecting. If the disconnecting client is part of a group, this reason will be delivered to any other member of the group.
 
@@ -66,7 +66,7 @@ Example:
 ### Server responds: ###
 
 Field label | Always present | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ------------ | ------------ | ------------
 `kind` | YES | `response` | Specifies that the server is responding to a client action.
 `type` | YES | `disconnect` | Specifies that the server is responding to a disconnect action.
 `outcome` | YES | `ok` or `fail` | Whether the operation was successful or not.
@@ -91,7 +91,7 @@ If a group is successfully formed, the server might also be able to understand t
 ### Client sends: ###
 
 Field label | Mandatory | Value(s) | Description
------------- | -- | ------------ | --
+------------ | ------------ | ------------ | ------------
 `type` | YES | `match` | Specifies that this input is a Match request
 `criteria` | YES | `swipe` | Devices using this criteria are partecipating in a collective swiping across them. See more [here](). TODO: link to page.
  |  | `pinch` | Two devices are being "pinched" together. See more [here](). TODO: link.
@@ -124,7 +124,7 @@ Example:
 ###Server responds:###
 
 Field label | Always present | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ------------ | ------------ | ------------
 `kind` | YES | `response` | Specifies that the server is responding to a client action.
 `type` | YES | `match` | Specifies that the server is responding to a Match action.
 `outcome` | YES | `ok` or `fail` | Whether the Match operation was successful or not.
@@ -137,7 +137,7 @@ Field label | Always present | Value(s) | Description
 *Scheme object:* it represents the position of the devices in group (if deductible)
 
 Field label | Always present | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ------------ | ------------ | ------------
 `width` | YES | An integer number. | Width of the devices' matrix.
 `height` | YES | An integer number. | Height of the devices' matrix.
 `devices` | YES | A JSON array of DeviceInScheme objects (see below) | The list of devices that are in the scheme.
@@ -145,7 +145,7 @@ Field label | Always present | Value(s) | Description
 *DeviceInScheme object:* represents the position of a device in a group. X and Y are coordinates in a bi-dimensional matrix and both start from 0. The point (0, 0) is is the top-left corner of the matrix.
 
 Field label | Always present | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ------------ | ------------ | ------------
 `id` | YES | An integer number. | The id of the device in the group (same as used in `myId` or `group` in the match response, see above)
 `x` | YES | An integer number. | X coordinate of the device in the matrix. Starts at zero.
 `y` | YES | An integer number. | Y coordinate of the device in the matrix. Starts at zero.
@@ -224,7 +224,7 @@ A client which has been successfully matched can send this message in order to l
 ###Client sends:###
 
 Field label | Mandatory | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ------------ | ------------ | ------------
 `type` | YES | `leaveGroup` | The server will acknowledge the request and remove the client from the group.
 `groupId` | YES | A string with the group ID. | Specifies the group that the client is part of and wants to leave.
 `reason` | NO | Any string. | Provides an optional reason to why this client wants to leave the group. This reason will be delivered to any other member of the group.
@@ -242,7 +242,7 @@ Example:
 ### Server responds: ###
 
 Field label | Always present | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ------------ | ------------ | ------------
 `kind` | YES | `response` | Specifies that the server is responding to a client action.
 `type` | YES | `leaveGroup` | Specifies that the server is responding to a Leave Group action.
 `outcome` | YES | `ok` or `fail` | Whether the operation was successful or not.
@@ -277,7 +277,7 @@ The payload can be split in multiple strings (the SDKs do it automatically for p
 ###Client sends:###
 
 Field label | Mandatory | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ------------ | ------------ | ------------
 `type` | YES | `delivery` | The server will acknowledge the request and remove the client from the group.
 `groupId` | YES | A 8-byte long UTF-8 string with the group ID. | Specifies the group that the client is part of and wants to leave.
 `deliveryId` | YES | A 8-byte long unique UTF-8 string. | Identifies this particular delivery. Used in order to avoid possible confusion with other deliveries.
@@ -358,7 +358,7 @@ There are two kinds of messages that the server will send.
 If a client is part of a group and receives this message from the server, it means that another client that has left the same group. 
 
 Field label | Always present | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ------------ | ------------ | ------------
 `kind` | YES | `message` | Specifies that the server is sending a message.
 `type` | YES | `matcheeLeft` | Specifies that another device left the group the client is part of.
 `groupId` | YES | The group id. | The group that the other device has left.
@@ -379,7 +379,7 @@ Example:
 A client which is part of a group receives this message when another client, part of the same group, sends across some payload.
 
 Field label | Always present | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ------------ | ------------ | ------------
 `kind` | YES | `message` | Specifies that the server is sending a message.
 `type` | YES | `delivery` | Specifies that another device sent some payload to one or more members of the same group.
 `groupId` | YES | The group id. | The group that the other device has left.
@@ -423,10 +423,9 @@ Example 2, partial delivery:
 In a few cases, a server will just send an error message.
 
 Field label | Always present | Value(s) | Description
------------- | -- | ------------ | ---- | -------
+------------ | ------------ | ------------ | ------------
 `kind` | YES | `error` | Specifies that the server is sending an error.
 `type` | YES | `server_error` | Specifies what kind of error this is.
 `reason` | NO | A string. | If present, gives more information about the error.
-
 
 

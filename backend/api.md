@@ -1,4 +1,4 @@
-# GestureMatch backend #
+# GestureMatch backend
 
 The GestureMatch backend is the entity that matches clients and lets them exchange data.
 
@@ -21,7 +21,7 @@ As per the WebSocket protocol, the response will be an HTTP status 101 (Update) 
 
 Once the connection has been sucessfully established, the data exchange between client and server can begin.
 
-# Communication over the WebSocket channel #
+## Communication over the WebSocket channel
 
 The client gets an open channel on which it can send bytes of data. The GestureMatch backend only accepts UTF-8 string representing valid JSON format. If a message can't be successfully parsed, it will be rejected.
 
@@ -33,7 +33,7 @@ A WebSocket channel allows bi-directional communication. The client can send dat
 Some of the possible inputs from the client trigger a response, some don't (see details below). On the other hand, a message pushed from the Server to the Client never requires a response.
 
 
-# Client to Server inputs #
+## Client to Server inputs
 
 A client can send a server four types of Inputs, and each input will generate a response from the server. These four inputs are:
 
@@ -44,11 +44,11 @@ A client can send a server four types of Inputs, and each input will generate a 
 
 The JSON is built using a few fields. They are all JSON Strings, except when expressely noted.
 
-## 1. Disconnect input ##
+### 1. Disconnect input
 
 A client sends this message when he wants to close the WebSocket connection.
 
-### Client sends: ###
+#### Client sends:
 
 Field label | Mandatory | Value(s) | Description
 ------------ | ----------- | ------------ | --------------
@@ -63,7 +63,7 @@ Example:
 }
 ```
 
-### Server responds: ###
+#### Server responds:
 
 Field label | Always present | Value(s) | Description
 ------------ | ------------ | ------------ | ------------
@@ -82,13 +82,13 @@ Example:
 }
 ```
 
-## 2. Match input ##
+### 2. Match input
 
 A client is initiating a request to match itself with one or more other devices. The server will respond with information about whether the match attempt was successful or not. 
 
 If a group is successfully formed, the server might also be able to understand the respective positions of the devices that are part of the group. If this information is available, it will be sent along with the response (see below).
 
-### Client sends: ###
+#### Client sends:
 
 Field label | Mandatory | Value(s) | Description
 ------------ | ------------ | ------------ | ------------
@@ -121,7 +121,7 @@ Example:
 }
 ```
 
-###Server responds:###
+#### Server responds:
 
 Field label | Always present | Value(s) | Description
 ------------ | ------------ | ------------ | ------------
@@ -217,11 +217,11 @@ An unsuccessful match request, because it timed out.
 	 
 ```
 
-## 3. Leave Group input ##
+### 3. Leave Group input
 
 A client which has been successfully matched can send this message in order to leave the group. Note that this is different from a Disconnect input, as the WebSocket connection will be kept open.
 
-###Client sends:###
+#### Client sends:
 
 Field label | Mandatory | Value(s) | Description
 ------------ | ------------ | ------------ | ------------
@@ -239,7 +239,7 @@ Example:
 }
 ```
 
-### Server responds: ###
+#### Server responds:
 
 Field label | Always present | Value(s) | Description
 ------------ | ------------ | ------------ | ------------
@@ -260,7 +260,7 @@ Example:
 }
 ```
 
-## 4. Delivery input ##
+### 4. Delivery input
 
 A client that is part of a group can send payload to other clients part of the same group. There are a few possible configurations.
 
@@ -274,7 +274,7 @@ An application might need to transfer large chunks of data (such as a picture). 
 The payload can be split in multiple strings (the SDKs do it automatically for payloads heavier than a certain lenght in bytes). The client must then keep track of the chunks that he has already sent, passing the chunkId and totalChunks parameters with each input. The receiver of the payload will be able to reconstruct the entire payload.
 
 
-###Client sends:###
+#### Client sends:
 
 Field label | Mandatory | Value(s) | Description
 ------------ | ------------ | ------------ | ------------
@@ -329,7 +329,7 @@ Example 3, partial delivery:
 }
 ```
 
-###Server responds:###
+#### Server responds:
 If the delivery is successful, no response is sent to the client.
 
 If the client is trying to send payload to a group that he's not part of, the server will respond with a NotPartOfThisGroup error message:
@@ -347,13 +347,13 @@ If the client is trying to send payload to a group that he's not part of, the se
 ***
 ***
 
-# Server to Client messages #
+## Server to Client messages
 
 At any moment, the server can send messages to the clients. These messages are generally the result of actions taken by other clients that belong to the same group. A client in a group is referred to as 'matchee'.
 
 There are two kinds of messages that the server will send.
 
-## 1. A Matchee has left the group ##
+### 1. A Matchee has left the group
 
 If a client is part of a group and receives this message from the server, it means that another client that has left the same group. 
 
@@ -375,7 +375,8 @@ Example:
 }
 ```
 
-## 2. A Matchee delivered some payload ##
+### 2. A Matchee delivered some payload
+
 A client which is part of a group receives this message when another client, part of the same group, sends across some payload.
 
 Field label | Always present | Value(s) | Description
@@ -418,7 +419,7 @@ Example 2, partial delivery:
 }
 ```
 
-## 3. Errors ##
+### 3. Errors
 
 In a few cases, a server will just send an error message.
 

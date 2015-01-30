@@ -1,14 +1,18 @@
 ## GestureMatch Wiki ##
 
-This page will be the main internal documentation repository of SwipeMatch.
-Follow the links below to find relevant information.
+GestureMatch is an open-source project that brings multiplatform gesture communication across mobile devices. GestureMatch is built on top of:
 
-[Vision](vision.md)
+* [Scala][scala]
+* [Akka][akka]
+* [Play Framework][play]
 
-[[Vision|vision.md]]
+This wiki provides information on the following topics:
 
-[vision]
+* [[API documentation|api]]
+* How to run GestureMatch
+* Test and play with it
+* [[License|license]]
 
-* [Vision[vision.md]]
-* [Core Metrics](core_metrics.md)
-* [Development](development.md)
+[scala]: http://www.scala-lang.org
+[akka]: http://akka.io
+[play]: https://www.playframework.com

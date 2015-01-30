@@ -9,7 +9,7 @@ GestureMatch is an open-source project that brings multiplatform gesture communi
 This wiki provides information on the following topics:
 
 * [[API documentation|Api]]
-* How to run GestureMatch
+* [[How to build & run GestureMatch|Build]]
 * Test and play with it
 * [[License|License]]
 
